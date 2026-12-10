@@ -1,0 +1,18 @@
+# pip install --only-binary=lxml -r requirements.txt    # for missing lxml wheel
+
+# torch
+# pip install torch==2.12.1 torchvision==0.27.1 --index-url https://download.pytorch.org/whl/cu130      # for rtx5090
+
+# NLP
+transformers
+datasets
+evaluate
+accelerate
+sentence-transformers
+peft
+bitsandbytes
+trl
+lm_eval[hf]
+
+# Misc
+ruff
