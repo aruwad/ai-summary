@@ -39,7 +39,9 @@ def tokens(source: str):
 
 
 def comments(source: str):
-    return (item for item in tokens(source) if item.type == tokenize.COMMENT)
+    return (
+        item for item in tokens(source) if item.type == tokenize.COMMENT
+    )
 
 
 def restore_blank_lines(before: str, after: str) -> str:
@@ -86,7 +88,9 @@ def restore_blank_lines(before: str, after: str) -> str:
     return "".join(lines)
 
 
-def align_comments(source: str, gap: str = "    ", before: str | None = None) -> str:
+def align_comments(
+    source: str, gap: str = "    ", before: str | None = None
+) -> str:
     if before is not None:
         source = restore_blank_lines(before, source)
     lines = io.StringIO(source).readlines()
@@ -111,9 +115,13 @@ def align_comments(source: str, gap: str = "    ", before: str | None = None) ->
     return "".join(lines)
 
 
-def align_notebook(source: str, gap: str = "    ", before: str | None = None) -> str:
+def align_notebook(
+    source: str, gap: str = "    ", before: str | None = None
+) -> str:
     notebook = json.loads(source)
-    previous_cells = json.loads(before)["cells"] if before is not None else None
+    previous_cells = (
+        json.loads(before)["cells"] if before is not None else None
+    )
     changed = False
     for index, cell in enumerate(notebook["cells"]):
         if cell["cell_type"] != "code":
@@ -164,8 +172,14 @@ def main() -> None:
     gap = " " * args.gap
 
     try:
-        paths = [str(Path(path).resolve(strict=True)) for path in args.paths]
-        ruff = ["ruff"] if shutil.which("ruff") else [sys.executable, "-m", "ruff"]
+        paths = [
+            str(Path(path).resolve(strict=True)) for path in args.paths
+        ]
+        ruff = (
+            ["ruff"]
+            if shutil.which("ruff")
+            else [sys.executable, "-m", "ruff"]
+        )
         result = subprocess.run(
             [*ruff, "check", "--show-files", *paths],
             capture_output=True,
@@ -177,20 +191,33 @@ def main() -> None:
             for filename in result.stdout.splitlines()
             if Path(filename).suffix in {".py", ".pyi", ".ipynb"}
         ]
-        snapshots = {path: path.read_bytes() for path in files} if args.ruff else {}
+        snapshots = (
+            {path: path.read_bytes() for path in files}
+            if args.ruff
+            else {}
+        )
         if args.sort_imports:
             subprocess.run(
-                [*ruff, "check", "--select", "I", "--fix", *paths], check=True
+                [*ruff, "check", "--select", "I", "--fix", *paths],
+                check=True,
             )
         if args.ruff:
             subprocess.run([*ruff, "format", *paths], check=True)
 
         for path in files:
             original = path.read_bytes()
-            encoding, _ = tokenize.detect_encoding(io.BytesIO(original).readline)
+            encoding, _ = tokenize.detect_encoding(
+                io.BytesIO(original).readline
+            )
             source = original.decode(encoding)
-            align = align_notebook if path.suffix == ".ipynb" else align_comments
-            before = snapshots[path].decode(encoding) if args.ruff else None
+            align = (
+                align_notebook
+                if path.suffix == ".ipynb"
+                else align_comments
+            )
+            before = (
+                snapshots[path].decode(encoding) if args.ruff else None
+            )
             updated = align(source, gap, before).encode(encoding)
             if updated != original:
                 path.write_bytes(updated)
